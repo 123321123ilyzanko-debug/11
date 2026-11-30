@@ -35,9 +35,9 @@ jobs:
 
       - name: Optimize release assets
         env:
-          GITHUB_REPOSITORY: \${{ github.repository }}
-          RELEASE_TAG: \${{ inputs.release_tag }}
-          MAX_ASSET_MB: \${{ inputs.max_asset_mb }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          MAX_ASSET_MB: ${{ inputs.max_asset_mb }}
           NODE_OPTIONS: --max-old-space-size=6144
         run: python3 .github/scripts/optimize_release.py
 
