@@ -119,5 +119,5 @@ for group_dir in [p for p in OUT.iterdir() if p.is_dir()]:
     print(f"PACKAGE {archive}", flush=True)
     shutil.make_archive(str(group_dir), "zip", root_dir=group_dir)
 print(json.dumps(report, indent=2))
-if not any(x.get("status") == "optimized" for x in report):
+if not any(x.get("status") == "optimized_and_reopened" for x in report):
     sys.exit("No models were optimized successfully.")
