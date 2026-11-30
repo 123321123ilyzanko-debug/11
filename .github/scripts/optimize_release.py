@@ -81,8 +81,6 @@ for asset in release.get("assets", []):
                 "gltf-transform", "optimize", str(source), str(target),
                 "--simplify", "false",
                 "--texture-compress", "webp",
-                "--compress", "meshopt",
-                "--meshopt-level", "high",
             ]
             print("OPTIMIZE", source, "->", target, flush=True)
             try:
