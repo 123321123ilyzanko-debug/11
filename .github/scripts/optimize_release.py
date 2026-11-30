@@ -85,14 +85,29 @@ for asset in release.get("assets", []):
             print("OPTIMIZE", source, "->", target, flush=True)
             try:
                 subprocess.run(cmd, check=True)
-                report.append({"asset": name, "model": str(source), "status": "optimized",
+                if not target.is_file() or target.stat().st_size == 0:
+                    raise RuntimeError("Optimizer did not create a non-empty output file")
+
+                # Re-open the generated GLB to catch malformed output before packaging.
+                subprocess.run(
+                    ["gltf-transform", "inspect", str(target)],
+                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True
+                )
+                report.append({"asset": name, "model": str(source), "status": "optimized_and_reopened",
                                "input_mb": round(source.stat().st_size / 1048576, 1),
                                "output_mb": round(target.stat().st_size / 1048576, 1),
                                "group": group})
             except Exception as e:
-                fallback = target_dir / f"{stem}_ORIGINAL_unoptimized{source.suffix.lower()}"
-                shutil.copy2(source, fallback)
-                report.append({"asset": name, "model": str(source), "status": "optimization_failed_original_kept",
+                # A standalone .gltf may depend on sibling .bin/image files.
+                # Copying only the .gltf would create a broken fallback, so keep
+                # fallback copies only for self-contained .glb inputs.
+                if source.suffix.lower() == ".glb":
+                    fallback = target_dir / f"{stem}_ORIGINAL_unoptimized.glb"
+                    shutil.copy2(source, fallback)
+                    fallback_status = "optimization_failed_original_glb_kept"
+                else:
+                    fallback_status = "optimization_failed_source_remains_in_release"
+                report.append({"asset": name, "model": str(source), "status": fallback_status,
                                "error": str(e), "group": group})
     except Exception as e:
         print(f"ERROR {name}: {e}", flush=True)
