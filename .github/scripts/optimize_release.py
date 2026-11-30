@@ -80,6 +80,7 @@ for asset in release.get("assets", []):
             cmd = [
                 "gltf-transform", "optimize", str(source), str(target),
                 "--simplify", "false",
+                "--compress", "false",
                 "--texture-compress", "webp",
             ]
             print("OPTIMIZE", source, "->", target, flush=True)
