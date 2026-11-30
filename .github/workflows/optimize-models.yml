@@ -1,0 +1,54 @@
+name: Optimize plant models
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "GitHub Release tag to process"
+        required: true
+        default: "v1"
+        type: string
+      max_asset_mb:
+        description: "Skip individual release files larger than this size (MB)"
+        required: true
+        default: "1200"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install glTF Transform
+        run: npm install --global @gltf-transform/cli@4.5.1
+
+      - name: Optimize release assets
+        env:
+          GITHUB_REPOSITORY: \${{ github.repository }}
+          RELEASE_TAG: \${{ inputs.release_tag }}
+          MAX_ASSET_MB: \${{ inputs.max_asset_mb }}
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: python3 .github/scripts/optimize_release.py
+
+      - name: Upload optimized groups
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: optimized-plant-model-groups
+          path: |
+            optimized/*.zip
+            optimized/optimization-report.json
+          if-no-files-found: warn
+          compression-level: 0
+          retention-days: 7
